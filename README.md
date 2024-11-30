@@ -1,5 +1,2 @@
 # Connect4Client-Server
-
-This Code can and was created using two different projects. I put them together to make uploading to Git Easier. It works both seperated and together( Server needs to be ran first)"
-
-There are still some bugs that I currently want to fix and will conintue to update and add comments to what my code does.
+To run this client/server application. You need to run the server class first before the client. After starting the server class you can run the client class. The password can be changed it is located at the top of the server class: Current password is "test". This application is currently sent inside one java program. It can be separated and ran on two different computers inside the same network. All you need to do is find the ip of the server computer and enter it inside the client serverIp. Then you are able to play the game on the client side, while the server side has all the game logic.
