@@ -1,15 +1,11 @@
 import java.io.*;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
 import java.net.*;
 import java.util.Scanner;
 
 public class Client {
     private static final String serverIP = "localhost";
     private static final String ServerIP = "192.168.1.90"; //personal laptop to test over network
-    private static final int ServerPort = 12345;
+    private static final int ServerPort = 44444;
     private Socket socket;
     private BufferedReader reader;
     private PrintWriter writer;
@@ -51,55 +47,59 @@ public class Client {
 
 
     private void playConnectFour() throws IOException{
-        while (true) {
-            boolean validInput = false;
-            // Read and display the current game board from the server
-            StringBuilder boardStateBuilder = new StringBuilder();
-            String line;
+        boolean playAgain = true;
 
-            // Read lines until "END_BOARD" marker is reached
-            while (!(line = reader.readLine()).equals("END_BOARD")) {
-                boardStateBuilder.append(line).append("\n");
-            }
-            //Displays the current board and also displays the current player from what it receives from the server
-            String boardState = boardStateBuilder.toString();
-            System.out.println("Current Game Board:");
-            displayBoard(boardState);
+        while (playAgain) {
+            while (true) {
+                StringBuilder boardStateBuilder = new StringBuilder();
+                String line;
 
-            String currentPlayerMessage = reader.readLine();
-            System.out.println("Server: " + currentPlayerMessage);
-
-
-            // Check if the game is over
-            if (boardState.contains("wins") || boardState.contains("draw")) {
-                break;
-            }
-
-            int column = -1;
-
-            while(!validInput){
-                if(boardState.contains("wins") || boardState.contains("draw")){
-                    validInput = true;
+                while (!(line = reader.readLine()).equals("END_BOARD")) {
+                    boardStateBuilder.append(line).append("\n");
                 }
-                System.out.print("Enter the column (1-7) to drop your piece: ");
-                String input = scanner.nextLine();
-                try{
-                    column = Integer.parseInt(input)-1;
-                    validInput = true;
-                }catch (NumberFormatException e){
-                    System.out.println("Invalid input. Please enter a number between 1 and 7.");
+
+                String boardState = boardStateBuilder.toString();
+                System.out.println(" ");
+                System.out.println("Current Game Board:");
+                displayBoard(boardState);
+
+                String statusMessage = reader.readLine();
+                System.out.println("Server: " + statusMessage);
+
+
+                if (statusMessage.contains("wins") || statusMessage.contains("draw")) {
+                    break;
                 }
+
+                int column = -1;
+                boolean validInput = false;
+                while(!validInput){
+                    System.out.print("Enter the column (1-7) to drop your piece: ");
+                    String input = scanner.nextLine();
+                    try{
+                        column = Integer.parseInt(input)-1;
+                        validInput = true;
+                    }catch (NumberFormatException e){
+                        System.out.println("Invalid input. Please enter a number between 1 and 7.");
+                    }
+                }
+                writer.println(column);
             }
-            writer.println(column);
+
+            // Prompt to play again
+            System.out.println("Server: " + reader.readLine());
+            String response = scanner.nextLine();
+            writer.println(response);
             writer.flush();
 
-            String serverResponse = reader.readLine();
-            System.out.println("Server: " + serverResponse);
+            if (!response.equalsIgnoreCase("yes")) {
+                playAgain = false;
+            }
         }
-        System.out.println("Game Over. Thanks for playing!");
 
-
+        System.out.println("Thanks for playing!");
     }
+
 
     private void passwordSystem() throws IOException{
         while (true) {
@@ -131,5 +131,3 @@ public class Client {
         }
     }
 }
-
-

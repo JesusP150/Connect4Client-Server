@@ -2,7 +2,7 @@ import java.io.*;
 import java.net.*;
 
 public class Server {
-    private static final int SERVER_PORT = 12345;
+    private static final int SERVER_PORT = 44444;
     private static final String ServerPassword ="test";
     private static final int NumberOfColumns = 7;
     private static final int NumberOfRows = 6;
@@ -28,64 +28,70 @@ public class Server {
         try (ServerSocket serverSocket = new ServerSocket(SERVER_PORT)) {
             System.out.println("Server is running...");
 
-            // Accept a connection from the client
             try (Socket clientSocket = serverSocket.accept();
                  BufferedReader reader = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
                  PrintWriter writer = new PrintWriter(clientSocket.getOutputStream(), true)) {
 
                 System.out.println("Client connected.");
 
-                //Starts the function that makes the client enter a password
-                if(!authenticateClient(reader,writer)){
+                if (!authenticateClient(reader, writer)) {
                     return;
                 }
-                //sets up board
-                initializeBoard();
 
-                // Game loop
-                while (true) {
-                    // Display the board on the server console
-                    displayBoardOnServer();
-                    // Send the current board to the client
-                    writer.println(getBoardAsString() + "END_BOARD");  // Added "END_BOARD" as a delimiter
-                    writer.flush();
+                boolean playAgain = true;
+                while (playAgain) {
+                    // Initialize the board and game state
+                    initializeBoard();
+                    currentPlayer = PlayerOne;
 
-                    writer.println("Player "+ currentPlayer + "'s turn.");
-                    writer.flush();
-
-                    // Receive the client's move
-                    String clientMove = reader.readLine();
-
-                    //Checks and makes sure that if any character other than a number error is caught and sends out a response
-                    int column = -1;
-                    try{
-                        column = Integer.parseInt(clientMove);
-                    }catch(NumberFormatException e){
-                        writer.println("Invalid move. Please enter a valid column");
-                        writer.flush();
-                    }
-                    // Processes the move
-                    String moveResult = processMove(column);
-
-                    // Check for win or draw condition AFTER processing the move
-                    if (moveResult.contains("wins") || moveResult.contains("draw")) {
-                        // Display the updated board and result on the server console
+                    // Game loop
+                    while (true) {
                         displayBoardOnServer();
                         writer.println(getBoardAsString() + "END_BOARD");
                         writer.flush();
-                        writer.println(moveResult); // Send the win/draw message
+
+                        writer.println("Player " + currentPlayer + "'s turn.");
                         writer.flush();
-                        break; // Exit the game loop immediately
+
+                        String clientMove = reader.readLine();
+                        int column = -1;
+                        try {
+                            column = Integer.parseInt(clientMove);
+                        } catch (NumberFormatException e) {
+                            writer.println("Invalid move. Please enter a valid column.");
+                            writer.flush();
+                            continue;
+                        }
+
+                        String moveResult = processMove(column);
+
+                        if (moveResult.contains("wins") || moveResult.contains("draw")) {
+                            displayBoardOnServer();
+                            writer.println(getBoardAsString() + "END_BOARD");
+                            writer.flush();
+                            writer.println(moveResult);
+                            writer.flush();
+                            break;
+                        }
+
+                        if (moveResult.contains("Move successful")) {
+                            writer.println(moveResult);
+                            writer.flush();
+                        }
+                        if (moveResult.equals("Move successful.")) {
+                            currentPlayer = (currentPlayer == PlayerOne) ? PlayerTwo : PlayerOne;
+                        }
+
+
                     }
 
-                    // If no win or draw, confirm the move was successful
-                    if (moveResult.contains("Move successful")) {
-                        writer.println(moveResult); // Notify the client of the move result
-                        writer.flush();
+                    // Ask the client if they want to play again
+                    writer.println("Do you want to play again? (yes/no)");
+                    writer.flush();
+                    String response = reader.readLine();
+                    if (response == null || !response.equalsIgnoreCase("yes")) {
+                        playAgain = false;
                     }
-
-                    // Switch player
-                    currentPlayer = (currentPlayer == PlayerOne) ? PlayerTwo : PlayerOne;
                 }
             }
         } catch (IOException e) {
@@ -129,6 +135,7 @@ public class Server {
         System.out.println("Client failed to authenticate after " + attempts + " attempts. Disconnecting...");
         return false;
     }
+
     // creates the board making sure its ready to be displayed
     private void initializeBoard() {
         for (int row = 0; row < NumberOfRows; row++) {
@@ -137,6 +144,7 @@ public class Server {
             }
         }
     }
+
     //Converts the game board to a formatted string for displaying of the board or sending to the client.
     private String getBoardAsString() {
         StringBuilder sb = new StringBuilder();
@@ -149,6 +157,7 @@ public class Server {
         }
         return sb.toString();
     }
+
     //Processes a move by the current player, updates the game board, and checks for a win or draw.
     private String processMove(int column) {
         if (column < 0 || column >= NumberOfColumns) {
@@ -170,6 +179,8 @@ public class Server {
 
         return "Column is full. Try another column.";
     }
+
+
     // Checks if the current move results in a win. returns true if the player wins, false otherwise
     private boolean checkWin(int row, int column) {
         char player = board[row][column];
