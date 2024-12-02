@@ -80,6 +80,7 @@ public class Server {
                             writer.flush();
                             currentPlayer = (currentPlayer == PlayerOne) ? PlayerTwo : PlayerOne;
                         }else{
+                            System.out.println("Column is full or invalid column selected. Please select a column from 1-7!");
                             writer.println("Column is full or invalid column selected. Please select a column from 1-7!");
                         }
 
@@ -168,11 +169,14 @@ public class Server {
             if (board[row][column] == EMPTY) {
                 board[row][column] = currentPlayer;
                 if (checkWin(row, column)) {
+                    System.out.println("Player " + currentPlayer + " wins!");
                     return "Player " + currentPlayer + " wins!";
                 }
                 if (checkDraw()) {
+                    System.out.println("It's a draw.");
                     return "It's a draw!";
                 }
+                System.out.println("Move successful.");
                 return "Move successful.";
             }
         }
