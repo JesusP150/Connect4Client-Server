@@ -47,6 +47,7 @@ public class Server {
                     // Game loop
                     while (true) {
                         displayBoardOnServer();
+                        System.out.println("Player " + currentPlayer + "'s turn.");
                         writer.println(getBoardAsString() + "END_BOARD");
                         writer.flush();
 
@@ -77,11 +78,10 @@ public class Server {
                         if (moveResult.contains("Move successful")) {
                             writer.println(moveResult);
                             writer.flush();
-                        }
-                        if (moveResult.equals("Move successful.")) {
                             currentPlayer = (currentPlayer == PlayerOne) ? PlayerTwo : PlayerOne;
+                        }else{
+                            writer.println("Column is full or invalid column selected. Please select a column from 1-7!");
                         }
-
 
                     }
 
@@ -193,14 +193,12 @@ public class Server {
     // in a row in the specified direction, false otherwise
     private boolean checkDirection(int row, int col, int dRow, int dCol, char player) {
         int count = 1;
-
         int r = row + dRow, c = col + dCol;
         while (r >= 0 && r < NumberOfRows && c >= 0 && c < NumberOfColumns && board[r][c] == player) {
             count++;
             r += dRow;
             c += dCol;
         }
-
         r = row - dRow;
         c = col - dCol;
         while (r >= 0 && r < NumberOfRows && c >= 0 && c < NumberOfColumns && board[r][c] == player) {
@@ -208,7 +206,6 @@ public class Server {
             r -= dRow;
             c -= dCol;
         }
-
         return count >= 4;
     }
 

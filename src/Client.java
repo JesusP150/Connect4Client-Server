@@ -18,7 +18,7 @@ public class Client {
 
     public void start() {
         try {
-            //Creates new socket, reader, writer, and scanner that are used within this code
+            //Creates new socket, reader, writer, and scanner that are used within this code to send and receive messages from the server
             socket = new Socket(serverIP, ServerPort);
             reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             writer = new PrintWriter(socket.getOutputStream(), true);
@@ -45,7 +45,8 @@ public class Client {
         }
     }
 
-
+        //the main gameplay for the client side that is sending and waiting for
+        // responses from the server until the game is over
     private void playConnectFour() throws IOException{
         boolean playAgain = true;
 
@@ -65,7 +66,6 @@ public class Client {
 
                 String statusMessage = reader.readLine();
                 System.out.println("Server: " + statusMessage);
-
 
                 if (statusMessage.contains("wins") || statusMessage.contains("draw")) {
                     break;
@@ -100,7 +100,7 @@ public class Client {
         System.out.println("Thanks for playing!");
     }
 
-
+        // Client side of the password system that sends and waits to receive conformation that password is correct
     private void passwordSystem() throws IOException{
         while (true) {
             String serverPrompt = reader.readLine(); // Receive prompt from the server
@@ -119,11 +119,9 @@ public class Client {
                 writer.println(password); // Send password to the server
                 writer.flush();
             }
-
         }
-
     }
-
+    //Displays the board when called on the client side.
     private void displayBoard(String boardState) {
         String[] rows = boardState.split("\n");
         for (String row : rows) {
